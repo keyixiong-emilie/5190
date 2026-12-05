@@ -185,3 +185,5 @@ th { color: var(--text-2); font-weight: 600; }
 .wins { max-width: 520px; }
 details > summary { cursor: pointer; font-weight: 650; }
 details .eq { margin: 6px 0 10px; }
+
+.subtitle { font-size: 18px; color: var(--text-2); margin: 2px 0 10px; font-weight: 500; }
