@@ -178,3 +178,10 @@ th { color: var(--text-2); font-weight: 600; }
 .try b { color: var(--text-1); }
 .page-foot { color: var(--muted); font-size: 12px; margin-top: 20px; }
 .page-foot p { margin-bottom: 4px; }
+
+/* data-provenance card */
+.data .try { margin-bottom: 6px; }
+.data #dataTable td, .data #dataTable th { white-space: nowrap; }
+.wins { max-width: 520px; }
+details > summary { cursor: pointer; font-weight: 650; }
+details .eq { margin: 6px 0 10px; }

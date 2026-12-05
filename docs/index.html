@@ -25,9 +25,33 @@
 
 <section class="card setup">
   <h2>The toy language model</h2>
-  <p class="note">One prompt, six candidate responses. A policy is a probability for each response. The reference model π<sub>ref</sub> mostly gives the safe textbook answer C. Humans like A best, and it never appears in π<sub>ref</sub>'s top picks.</p>
+  <p class="note">One prompt, six candidate responses. A policy is a probability for each response. Under the reference model π<sub>ref</sub>, the safe textbook answer C is the most likely response, at 30%. Humans like A best, and it never appears in π<sub>ref</sub>'s top picks.</p>
   <p class="prompt"><span class="tag">Prompt</span> “Explain overfitting in one sentence.”</p>
   <ol class="responses" id="responseList"></ol>
+</section>
+
+<section class="card data">
+  <h2>Where the preference data comes from</h2>
+  <p class="note">No real people were surveyed. We wrote the six responses above ourselves and gave each one a hidden “human” reward. Simulated annotators then compare two responses at a time. Nobody is ever asked for a score, and neither training route ever sees the hidden rewards: both learn only from “which one won”.</p>
+  <div class="grid2 tight">
+    <div>
+      <h3>How one preference pair is made</h3>
+      <ol class="try">
+        <li>Pick two different responses i and j uniformly at random.</li>
+        <li>Take the gap in hidden reward, Δ = r<sub>true</sub>(i) − r<sub>true</sub>(j).</li>
+        <li>Response i wins with probability σ(Δ) = 1 / (1 + e<sup>−Δ</sup>), the Bradley–Terry model. Otherwise j wins. This random draw is the noise: the better response usually wins, not always.</li>
+        <li>Repeat for every pair, using a seeded random number generator so the same settings always give the same data.</li>
+      </ol>
+      <p class="note" id="dataMode"></p>
+    </div>
+    <div>
+      <h3>Hidden reward, and what the comparisons recover</h3>
+      <div id="dataTable"></div>
+      <p class="note" id="dataExample"></p>
+    </div>
+  </div>
+  <h3>The dataset: times the row response beat the column response</h3>
+  <div id="winsTable" class="wins"></div>
 </section>
 
 <section class="card controls" aria-label="Controls">
@@ -106,7 +130,6 @@
     <summary>Show the numbers (table view)</summary>
     <div class="tables">
       <div><h3>Current step</h3><div id="valueTable"></div></div>
-      <div><h3>Preference data: times the row response beat the column response</h3><div id="winsTable"></div></div>
     </div>
   </details>
 </section>
@@ -130,6 +153,7 @@
   </div>
   <h3>Things to try</h3>
   <ol class="try">
+    <li>Drag <b>Preference pairs</b> from 50 up to 2,000 and watch the <b>Reward</b> chart. With few comparisons the learned rewards are rough (two responses can even swap places). With many, they line up with the hidden rewards, even though no one was ever asked for a score.</li>
     <li>Press <b>Play training</b>. The routes take different paths and meet at the same policy.</li>
     <li>Stop on the <b>Policy</b> chart at β = 1. Response A has the highest reward, yet C is still the most likely answer. The policy is π<sub>ref</sub> reweighted by exp(r/β), and π<sub>ref</sub> starts C at 30% and A at 5%. Drag <b>β</b> down to 0.1 and A climbs to about 98%.</li>
     <li>While you drag β, watch the <b>Reward</b> chart. It does not move. β changes how reward turns into a policy, not the reward that is learned.</li>
@@ -137,6 +161,27 @@
     <li>Switch to <b>Response A always wins</b>. The reward margin has no finite optimum and keeps growing. For any fixed β the policy drifts toward “always answer A”, and a larger β keeps it closer to π<sub>ref</sub> at any given step.</li>
   </ol>
   <p class="note"><b>About step sizes.</b> Route 1 uses η<sub>r</sub> = 2. Route 2 uses η<sub>θ</sub> = 0.5·η<sub>r</sub>/β² (or η<sub>r</sub>/β² when matched). Scaling by 1/β² makes the implicit reward move at the same pace for every β, which is why the reward-margin curve does not change when you drag β. With one fixed η<sub>θ</sub>, a larger β would take larger steps in reward space.</p>
+</section>
+
+<section class="card explain">
+  <details>
+    <summary>Full derivation of the DPO loss (appendix, not covered in the video)</summary>
+    <p>Fix one prompt x. π<sub>ref</sub> is the frozen reference model, r is the reward, and β &gt; 0 sets the strength of the KL penalty, where KL(p ‖ q) = Σ<sub>y</sub> p(y) log( p(y) / q(y) ).</p>
+    <h3>1 · The RLHF objective has a closed-form maximizer</h3>
+    <p class="eq">J(π) = Σ<sub>y</sub> π(y) r(y) − β · KL( π ‖ π<sub>ref</sub> )</p>
+    <p>Write r(y) = β log e<sup>r(y)/β</sup> and merge both terms into one logarithm:</p>
+    <p class="eq">J(π) = − β Σ<sub>y</sub> π(y) log [ π(y) / ( π<sub>ref</sub>(y) e<sup>r(y)/β</sup> ) ]</p>
+    <p>The denominator does not sum to one. Divide it by Z = Σ<sub>y</sub> π<sub>ref</sub>(y) e<sup>r(y)/β</sup> and call the result π*:</p>
+    <p class="eq">J(π) = − β · KL( π ‖ π* ) + β log Z,  with  π*(y) = π<sub>ref</sub>(y) e<sup>r(y)/β</sup> / Z</p>
+    <p>KL is never negative and is zero only when π = π*, so π* is the maximizer.</p>
+    <h3>2 · Solve for the reward</h3>
+    <p class="eq">r(x, y) = β log [ π*(y | x) / π<sub>ref</sub>(y | x) ] + β log Z(x)</p>
+    <h3>3 · The normalizer cancels in a pairwise difference</h3>
+    <p class="eq">r(x, y<sub>w</sub>) − r(x, y<sub>l</sub>) = β log [ π*(y<sub>w</sub> | x) / π<sub>ref</sub>(y<sub>w</sub> | x) ] − β log [ π*(y<sub>l</sub> | x) / π<sub>ref</sub>(y<sub>l</sub> | x) ]</p>
+    <h3>4 · Put the difference in the Bradley–Terry loss, with a trainable π<sub>θ</sub> in place of π*</h3>
+    <p class="eq">L<sub>DPO</sub>(θ) = − E [ log σ( β log [ π<sub>θ</sub>(y<sub>w</sub> | x) / π<sub>ref</sub>(y<sub>w</sub> | x) ] − β log [ π<sub>θ</sub>(y<sub>l</sub> | x) / π<sub>ref</sub>(y<sub>l</sub> | x) ] ) ]</p>
+    <p class="note">Derivation follows Rafailov et al. (2023), §4. On a real language model, log π(y | x) of a whole response is the sum of its token log-probabilities, so the loss needs only two forward passes per response: one through π<sub>θ</sub> and one through π<sub>ref</sub>.</p>
+  </details>
 </section>
 
 <footer class="page-foot">

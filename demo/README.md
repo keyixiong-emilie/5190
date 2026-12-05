@@ -17,12 +17,26 @@ request. Everything is plain HTML, CSS and JavaScript with no external libraries
 | `style.css` | Styling, light and dark themes |
 | `dpo-core.js` | All numerics: data sampling, Bradley–Terry loss, DPO loss, both training routes |
 | `app.js` | Controls, SVG charts, tooltips |
-| `verify.js` | Optional Node script that reproduces the numbers quoted in the report (`node verify.js`) |
+| `verify.js` | Optional Node script that reproduces the numbers quoted in the slides and video (`node verify.js`) |
 
 ## The toy problem
 
-One prompt, six candidate responses, a reference policy `pi_ref`, and a hidden
-"human" reward. Preference pairs are sampled from the Bradley–Terry model.
+One prompt ("Explain overfitting in one sentence."), six candidate responses
+that we wrote ourselves, a reference policy `pi_ref`, and a hidden "human"
+reward. No real annotators are involved.
+
+| Response | A | B | C | D | E | F |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pi_ref` | 0.05 | 0.10 | 0.30 | 0.25 | 0.20 | 0.10 |
+| hidden reward | 1.2 | 0.6 | 0.2 | -0.3 | -0.7 | -1.0 |
+
+Each preference pair is sampled as follows: pick two different responses `i`,
+`j` uniformly at random; `i` wins with probability
+`sigmoid(r_true[i] - r_true[j])` (the Bradley–Terry model), otherwise `j` wins.
+That random draw is the only noise. The generator is seeded (mulberry32), so
+the same settings always give the same data. In the failure case ("Response A
+always wins"), A wins every comparison it appears in and comparisons among
+B–F stay noisy.
 
 - Route 1 (Bradley–Terry reward fit + closed-form KL-optimal policy): fit rewards by logistic regression, then apply the closed-form
   KL-optimal policy `pi*(y) ∝ pi_ref(y) exp(r(y)/beta)`.

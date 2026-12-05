@@ -9,12 +9,11 @@ Authors: Keyi Xiong, Shengdong Yao, and Yilun Lu.
 
 ### `assets/`
 
-- `DPO-Deep-Dive-slides-final.pdf` — final slides in PDF format
-- `DPO-Deep-Dive-slides-final.pptx` — editable PowerPoint deck
-- `DPO-script-by-speaker.md` — speaker script and running order
-- `captions-draft.srt` — draft SRT captions
-- `captions-draft.vtt` — draft WebVTT captions
-- `dpo-demo.zip` — original packaged interactive demo
+- `DPO-Deep-Dive-slides-revised.pptx` — editable PowerPoint deck (revised after instructor feedback; 15 narrated slides + 2 appendix slides, script in the speaker notes)
+- `DPO-Deep-Dive-slides-revised.pdf` — the same slides as PDF
+- `DPO-script-by-speaker.md` — narration script by speaker, running order, and a list of what changed
+- `captions-draft.srt`, `captions-draft.vtt` — draft captions from the script with estimated timings; re-time against the final recording
+- `dpo-demo.zip` — packaged interactive demo (`index.html` at the top level)
 
 ### `demo/`
 
@@ -30,12 +29,20 @@ node demo/verify.js
 
 See [`demo/README.md`](demo/README.md) for details.
 
+### `docs/`
+
+A copy of `demo/`, served by GitHub Pages:
+<https://keyixiong-emilie.github.io/5190/>
+
 ## Topic
 
-The presentation derives Direct Preference Optimization from the
-KL-regularized RLHF objective, relates pairwise preferences to Bradley–Terry
-logistic regression, and demonstrates why DPO and the two-stage reward-model
-route converge to the same policy in a finite toy problem. It also covers the
+The presentation explains how the Bradley–Terry model turns pairwise
+preferences into scalar rewards (logistic regression on reward differences),
+why a policy already implies a reward so that RLHF collapses into the single
+DPO loss, and demonstrates that DPO and the two-stage reward-model route
+converge to the same policy in a finite toy problem. The full derivation from
+the KL-regularized RLHF objective is in the appendix slides and on the demo
+page. It also covers the
 separable-data failure case and the role of the regularization parameter
 `beta`.
 

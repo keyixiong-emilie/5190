@@ -292,6 +292,41 @@
       w += "<tr><td>" + LABELS[a] + "</td>" + r.map(function (v, b) { return "<td>" + (a === b ? "·" : v) + "</td>"; }).join("") + "</tr>";
     });
     $("winsTable").innerHTML = w + "</tbody></table>";
+    renderData(champ);
+  }
+
+  // "Where the preference data comes from": hidden reward next to what the
+  // comparisons say, plus one worked example of the sampling noise.
+  function renderData(champ) {
+    var K = LABELS.length, last = STEPS.length - 1, wins = run.wins, i;
+    var d = "<table><thead><tr><th>Response</th><th>π_ref</th><th>Hidden reward</th><th>Wins</th><th>Losses</th><th>Learned reward</th></tr></thead><tbody>";
+    for (i = 0; i < K; i++) {
+      var w = 0, l = 0;
+      for (var j = 0; j < K; j++) { w += wins[i][j]; l += wins[j][i]; }
+      d += "<tr><td>" + LABELS[i] + "</td><td>" + PI_REF[i].toFixed(2) + "</td><td>" +
+        (champ && i === CHAMPION ? "always wins" : fmt2(R_TRUE[i])) + "</td><td>" + w + "</td><td>" + l + "</td><td>" +
+        fmt2(run.rew1[last][i]) + "</td></tr>";
+    }
+    $("dataTable").innerHTML = d + "</tbody></table>";
+
+    function example(a, b) {
+      var n = wins[a][b] + wins[b][a];
+      if (!n) return "";
+      var expect = D.sigmoid(R_TRUE[a] - R_TRUE[b]);
+      return LABELS[a] + " met " + LABELS[b] + " " + n + " times and won " + wins[a][b] + " (" + Math.round(100 * wins[a][b] / n) +
+        "%); their hidden rewards predict " + Math.round(100 * expect) + "%. ";
+    }
+    if (champ) {
+      $("dataMode").innerHTML = "<b>Current data: response A always wins.</b> Steps 1 to 4 are unchanged, except that whenever A is one of the two responses, A is declared the winner with probability 1. Comparisons among B to F stay noisy. " +
+        fmtInt(state.n) + " pairs, seed " + state.seed + ".";
+      $("dataExample").innerHTML = "A has " + wins[CHAMPION].reduce(function (s, v) { return s + v; }, 0) +
+        " wins and 0 losses, so no finite reward for A fits best. The learned reward shown here is only where training stopped after " + fmtInt(T_MAX) + " steps.";
+    } else {
+      $("dataMode").innerHTML = "<b>Current data: noisy human preferences.</b> " + fmtInt(state.n) + " pairs, seed " + state.seed +
+        ". The default is 400 pairs with seed 7; <b>Resample data</b> moves to the next seed.";
+      $("dataExample").innerHTML = "<b>The noise, in this dataset.</b> " + example(0, 5) + example(0, 2) +
+        "“Learned reward” is the Bradley–Terry fit after " + fmtInt(T_MAX) + " steps, centered at zero like the hidden reward.";
+    }
   }
 
   function update(needsCompute) { if (needsCompute) recompute(); render(); }
