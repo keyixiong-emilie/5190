@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Can We Do RLHF Without RL? Direct Preference Optimization as Logistic Regression
-  CIS 4190/5190 Deep Dive (Fall 2026) — interactive demo
+  CIS 4190/5190 Deep Dive (Fall 2026), interactive demo
   Authors: Keyi Xiong, Shengdong Yao, Yilun Lu
   License: MIT (see LICENSE)
   Static and self-contained: no server, no network requests, no external libraries.
@@ -10,7 +10,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Can We Do RLHF Without RL? — DPO demo</title>
+<title>Can We Do RLHF Without RL? DPO as Logistic Regression</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,34 +18,35 @@
 
 <header class="page-head">
   <p class="eyebrow">CIS 4190/5190 Deep Dive · Fall 2026</p>
-  <h1>Can we do RLHF without RL?</h1>
-  <p class="lede">Two ways to align a toy language model with human preferences. Route 1 fits rewards with a Bradley–Terry model, then applies the closed-form KL-optimal policy. Route 2 (DPO) skips the reward model and trains the policy directly. Watch them arrive at the same policy, then see the one case where neither has a finite answer.</p>
+  <h1>Can We Do RLHF Without RL?</h1>
+  <p class="subtitle">Direct Preference Optimization as Logistic Regression</p>
+  <p class="lede">This page goes with our Deep Dive video. It trains a toy language model on preference data in two ways. Route 1 is the two-stage recipe: fit a Bradley–Terry reward model, then compute the KL-optimal policy in closed form. Route 2 is DPO, which trains the policy on the same comparisons directly. On noisy data both routes end at the same policy. When one response wins every comparison, neither route has a finite solution.</p>
   <p class="byline">Keyi Xiong · Shengdong Yao · Yilun Lu</p>
 </header>
 
 <section class="card setup">
   <h2>The toy language model</h2>
-  <p class="note">One prompt, six candidate responses. A policy is a probability for each response. Under the reference model π<sub>ref</sub>, the safe textbook answer C is the most likely response, at 30%. Humans like A best, and it never appears in π<sub>ref</sub>'s top picks.</p>
+  <p class="note">There is one prompt and six candidate responses, so a policy is just six probabilities. Under the reference model π<sub>ref</sub>, C (the safe textbook answer) is the most likely response, at 30%. The hidden human reward ranks A highest, but π<sub>ref</sub> gives A only 5%.</p>
   <p class="prompt"><span class="tag">Prompt</span> “Explain overfitting in one sentence.”</p>
   <ol class="responses" id="responseList"></ol>
 </section>
 
 <section class="card data">
   <h2>Where the preference data comes from</h2>
-  <p class="note">No real people were surveyed. We wrote the six responses above ourselves and gave each one a hidden “human” reward. Simulated annotators then compare two responses at a time. Nobody is ever asked for a score, and neither training route ever sees the hidden rewards: both learn only from “which one won”.</p>
+  <p class="note">We did not survey anyone. We wrote the six responses ourselves and assigned each one a hidden reward. The comparisons are simulated from those rewards with the Bradley–Terry model. Both training routes see only which response won each comparison. They never see the hidden rewards.</p>
   <div class="grid2 tight">
     <div>
       <h3>How one preference pair is made</h3>
       <ol class="try">
         <li>Pick two different responses i and j uniformly at random.</li>
         <li>Take the gap in hidden reward, Δ = r<sub>true</sub>(i) − r<sub>true</sub>(j).</li>
-        <li>Response i wins with probability σ(Δ) = 1 / (1 + e<sup>−Δ</sup>), the Bradley–Terry model. Otherwise j wins. This random draw is the noise: the better response usually wins, not always.</li>
+        <li>Response i wins with probability σ(Δ) = 1 / (1 + e<sup>−Δ</sup>), which is the Bradley–Terry model. Otherwise j wins. This draw is where the noise comes from: the response with the higher reward usually wins, but not always.</li>
         <li>Repeat for every pair, using a seeded random number generator so the same settings always give the same data.</li>
       </ol>
       <p class="note" id="dataMode"></p>
     </div>
     <div>
-      <h3>Hidden reward, and what the comparisons recover</h3>
+      <h3>Hidden reward, and what the comparisons estimate</h3>
       <div id="dataTable"></div>
       <p class="note" id="dataExample"></p>
     </div>
@@ -69,7 +70,7 @@
   <div class="ctl">
     <label class="ctl-label" for="beta">KL strength β <output id="betaOut"></output></label>
     <input type="range" id="beta" min="-1" max="1" step="0.02" value="0">
-    <span class="range-ends"><span>0.1 · chase reward</span><span>stay near π<sub>ref</sub> · 10</span></span>
+    <span class="range-ends"><span>0.1 · follow the reward</span><span>stay near π<sub>ref</sub> · 10</span></span>
   </div>
   <div class="ctl ctl-wide">
     <label class="ctl-label" for="step">Gradient steps <output id="stepOut"></output></label>
@@ -151,14 +152,13 @@
       <p>With r = β(θ − log π<sub>ref</sub>) this is the same loss as Route 1. With six free logits and the same data, π<sub>ref</sub> and β, the two share an optimal policy whenever a finite best-fit reward exists.</p>
     </div>
   </div>
-  <h3>Things to try</h3>
+  <h3>Steps to follow (same order as the video)</h3>
   <ol class="try">
-    <li>Drag <b>Preference pairs</b> from 50 up to 2,000 and watch the <b>Reward</b> chart. With few comparisons the learned rewards are rough (two responses can even swap places). With many, they line up with the hidden rewards, even though no one was ever asked for a score.</li>
-    <li>Press <b>Play training</b>. The routes take different paths and meet at the same policy.</li>
-    <li>Stop on the <b>Policy</b> chart at β = 1. Response A has the highest reward, yet C is still the most likely answer. The policy is π<sub>ref</sub> reweighted by exp(r/β), and π<sub>ref</sub> starts C at 30% and A at 5%. Drag <b>β</b> down to 0.1 and A climbs to about 98%.</li>
-    <li>While you drag β, watch the <b>Reward</b> chart. It does not move. β changes how reward turns into a policy, not the reward that is learned.</li>
-    <li>Tick <b>Match step sizes</b> and play again. One DPO step of size η moves the implicit reward by η·β², so with η<sub>θ</sub> = η<sub>r</sub>/β² the two paths coincide at every step.</li>
-    <li>Switch to <b>Response A always wins</b>. The reward margin has no finite optimum and keeps growing. For any fixed β the policy drifts toward “always answer A”, and a larger β keeps it closer to π<sub>ref</sub> at any given step.</li>
+    <li>Drag <b>Preference pairs</b> down to 50 and look at the <b>Reward</b> chart. The estimates are rough, and with the default data B ends up above A. Back at 400 pairs the order is right, and each estimate is within about 0.1 of the hidden reward.</li>
+    <li>With 400 pairs and β = 1, press <b>Play training</b>. The two routes use different step sizes, so their paths differ, but they stop at the same policy. At step 5 the total variation distance between them is 0.055. At the end it is below 10<sup>−14</sup>.</li>
+    <li>Look at the <b>Policy</b> chart at β = 1. A has the highest reward, but C is still the most likely response, because π<sub>ref</sub> gives C 30% and A 5%. Drag <b>β</b> to 0.1 and A rises to about 98%. Drag it to 10 and the policy is almost π<sub>ref</sub>. The <b>Reward</b> chart does not move while you drag: in this toy problem the fitted reward differences are the same for every β.</li>
+    <li>Tick <b>Match step sizes</b> and play again. One DPO step of size η moves the implied reward by η·β², so with η<sub>θ</sub> = η<sub>r</sub>/β² the two paths are the same at every step, not only at the end.</li>
+    <li>Switch to <b>Response A always wins</b>. A wins every comparison it appears in, so raising its reward always lowers the loss and there is no finite optimum. The reward margin grows by about 2.3 for every tenfold increase in steps. A larger β keeps the policy closer to π<sub>ref</sub> at any given step, but for any fixed β the policy keeps moving toward always answering A.</li>
   </ol>
   <p class="note"><b>About step sizes.</b> Route 1 uses η<sub>r</sub> = 2. Route 2 uses η<sub>θ</sub> = 0.5·η<sub>r</sub>/β² (or η<sub>r</sub>/β² when matched). Scaling by 1/β² makes the implicit reward move at the same pace for every β, which is why the reward-margin curve does not change when you drag β. With one fixed η<sub>θ</sub>, a larger β would take larger steps in reward space.</p>
 </section>

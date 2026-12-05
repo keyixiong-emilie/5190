@@ -251,17 +251,17 @@
     var c = $("callout"), sep = run.sep, msg, warn = false;
     if (champ) {
       warn = true;
-      msg = "<b>Response A beats every other response, every time.</b> Raising A's reward always lowers the loss, so no finite reward fits best: A creates a separating direction in the logistic loss. The reward margin keeps growing. For any fixed β the policy drifts toward “always answer A”, and a larger β keeps it closer to π_ref at any given step. Both routes inherit this from the same logistic regression.";
+      msg = "<b>Response A wins every comparison it appears in.</b> Raising A's reward always lowers the loss, so there is no finite optimum. This is the separable case of logistic regression, and the reward margin keeps growing. A larger β keeps the policy closer to π_ref at any given step, but for any fixed β the policy keeps moving toward always answering A. Both routes behave this way because they minimize the same loss.";
     } else if (sep.neverLost.length || sep.neverWon.length) {
       warn = true;
       var who = sep.neverLost.concat(sep.neverWon).map(function (i) { return LABELS[i]; }).join(", ");
       msg = "<b>This random sample happens to be separable</b> (response " + who + " won or lost every comparison), so no finite reward fits best. Add more pairs or resample.";
     } else if (run.tv[t] < 1e-6) {
-      msg = "<b>Same policy.</b> Total variation distance between the two routes: " + fmtSmall(run.tv[t]) + ". Gradient norms: " + sci(run.g1[t]) + " (Route 1) and " + sci(run.g2[t]) + " (Route 2), so both sit at the minimum of their loss. With r = β(θ − log π_ref) the two losses are the same function, which is why six free logits trained on the same data, π_ref and β reach the same optimal policy.";
+      msg = "<b>Same policy.</b> Total variation distance between the two routes: " + fmtSmall(run.tv[t]) + ". Gradient norms: " + sci(run.g1[t]) + " (Route 1) and " + sci(run.g2[t]) + " (Route 2), so both routes are at the minimum of their loss. With r = β(θ − log π_ref), the DPO loss is the Bradley–Terry loss in different coordinates, so the two routes have the same optimal policy.";
     } else if (state.matched) {
       msg = "<b>Matched step sizes.</b> One DPO step of size η moves the implicit reward by η·β², so the two routes coincide at every step, not only at the end.";
     } else {
-      msg = "<b>Training in progress.</b> The routes use different step sizes, so they take different paths. They are heading for the same policy.";
+      msg = "<b>Training in progress.</b> The two routes use different step sizes, so their paths differ. They end at the same policy.";
     }
     c.innerHTML = msg; c.className = "callout" + (warn ? " warn" : "");
     $("legendRef").innerHTML = champ ? "Reference policy π<sub>ref</sub>" : "Reference policy π<sub>ref</sub> (left chart) · true reward (right chart)";

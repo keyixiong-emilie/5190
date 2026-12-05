@@ -1,4 +1,4 @@
-# Can We Do RLHF Without RL? — DPO demo
+# Can We Do RLHF Without RL? Direct Preference Optimization as Logistic Regression
 
 CIS 4190/5190 Deep Dive, Fall 2026
 Authors: Keyi Xiong, Shengdong Yao, Yilun Lu
