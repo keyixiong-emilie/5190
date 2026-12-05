@@ -63,71 +63,66 @@ policy already implies a reward,
 what beta controls, and when
 DPO has no finite optimum.
 
-00:01:10.000 --> 00:01:12.745
+00:01:10.000 --> 00:01:13.000
 Start with what the data looks like.
 
-00:01:12.745 --> 00:01:17.843
-A person sees one prompt and two
-responses, and picks the better one.
+00:01:13.000 --> 00:01:17.714
+A person sees one prompt and
+two responses, A and B,
 
-00:01:17.843 --> 00:01:20.980
-We call the chosen
-response y-w, the winner,
+00:01:17.714 --> 00:01:19.857
+and picks the better one.
 
-00:01:20.980 --> 00:01:23.725
-and the other one y-l, the loser.
-
-00:01:23.725 --> 00:01:28.431
+00:01:19.857 --> 00:01:25.000
 The Bradley–Terry model is a model
 of how people make that choice.
 
-00:01:28.431 --> 00:01:31.569
+00:01:25.000 --> 00:01:28.429
 It says each response has a hidden score,
 
-00:01:31.569 --> 00:01:35.098
+00:01:28.429 --> 00:01:32.286
 a single number r, which
 we call its reward.
 
-00:01:35.098 --> 00:01:37.059
+00:01:32.286 --> 00:01:34.429
 People never report that number.
 
-00:01:37.059 --> 00:01:41.373
-They only compare, and the response
-with the higher score is
+00:01:34.429 --> 00:01:35.714
+They only compare.
 
-00:01:41.373 --> 00:01:42.941
-more likely to win.
+00:01:35.714 --> 00:01:40.429
+The probability that A is preferred
+is a sigmoid of the
 
-00:01:42.941 --> 00:01:44.510
-How much more likely?
+00:01:40.429 --> 00:01:45.571
+gap between the two scores, the
+same sigmoid as in logistic regression.
 
-00:01:44.510 --> 00:01:48.824
-Take the gap between the two
-scores and pass it through
-
-00:01:48.824 --> 00:01:52.353
-a sigmoid, the same sigmoid
-as in logistic regression.
-
-00:01:52.353 --> 00:01:53.922
+00:01:45.571 --> 00:01:47.286
 Look at the curve.
 
-00:01:53.922 --> 00:01:57.843
-If the gap is zero, it is a coin flip.
+00:01:47.286 --> 00:01:52.857
+If A and B have the same
+score, A wins half the time.
 
-00:01:57.843 --> 00:02:02.157
-If the gap is one, the
-better response wins about seventy-three
+00:01:52.857 --> 00:01:55.429
+If A is one point ahead,
 
-00:02:02.157 --> 00:02:03.725
+00:01:55.429 --> 00:01:58.857
+it wins about seventy-three
 percent of the time.
 
-00:02:03.725 --> 00:02:06.471
-At a gap of three, ninety-five percent.
+00:01:58.857 --> 00:02:03.143
+If A is one point
+behind, it can still win,
 
-00:02:06.471 --> 00:02:10.000
-It never reaches one hundred,
-because people are noisy.
+00:02:03.143 --> 00:02:06.571
+but only about twenty-seven
+percent of the time.
+
+00:02:06.571 --> 00:02:10.000
+That randomness is the
+noise in human preferences.
 
 00:02:10.000 --> 00:02:15.253
 Why not just ask people for a
@@ -177,451 +172,502 @@ from wins and losses,
 00:02:47.980 --> 00:02:50.000
 using this same logistic curve.
 
-00:02:50.000 --> 00:02:53.308
+00:02:50.000 --> 00:02:53.176
 So how do we get
 numbers out of comparisons?
 
-00:02:53.308 --> 00:02:54.778
-Run the sigmoid backwards.
+00:02:53.176 --> 00:02:54.588
+Run the sigmoid backwards:
 
-00:02:54.778 --> 00:02:58.454
-If one response wins a
-fraction p of the time,
+00:02:54.588 --> 00:02:58.471
+a win rate of p implies a gap in reward of
 
-00:02:58.454 --> 00:03:03.232
-the gap in reward is the log
-of p over one minus p.
+00:02:58.471 --> 00:03:01.294
+the log of p over one minus p.
 
-00:03:03.232 --> 00:03:05.805
+00:03:01.294 --> 00:03:03.765
 Here are real counts from our demo.
 
-00:03:05.805 --> 00:03:09.481
-Response A met response F
-twenty-six times and won twenty-four.
+00:03:03.765 --> 00:03:05.529
+Look at the first row.
 
-00:03:09.481 --> 00:03:14.259
-That is ninety-two percent, which implies a
-gap of about two point five.
+00:03:05.529 --> 00:03:08.000
+A won twenty-four times and lost twice.
 
-00:03:14.259 --> 00:03:19.038
-The hidden gap we used to generate
-the data was two point two.
+00:03:08.000 --> 00:03:09.412
+That is twelve-to-one odds.
 
-00:03:19.038 --> 00:03:23.816
-So we recovered a difference in reward
-without ever asking for a score.
+00:03:09.412 --> 00:03:13.294
+Under Bradley–Terry, the gap in reward
+is the log of those
 
-00:03:23.816 --> 00:03:26.022
-But look at A against C.
+00:03:13.294 --> 00:03:15.059
+odds, about two point five.
 
-00:03:26.022 --> 00:03:30.065
-Thirteen wins out of twenty-three implies
-a gap of zero point
+00:03:15.059 --> 00:03:17.529
+We got that number from choices alone.
 
-00:03:30.065 --> 00:03:32.270
-three, when the truth is one.
+00:03:17.529 --> 00:03:21.412
+The gap we used to generate
+the data was two point
 
-00:03:32.270 --> 00:03:34.108
-A single pair is noisy.
+00:03:21.412 --> 00:03:24.588
+two, so the estimate is
+close, but not exact.
 
-00:03:34.108 --> 00:03:38.151
-So we fit all the rewards
-to all the comparisons at
+00:03:24.588 --> 00:03:26.706
+The second row is further off.
 
-00:03:38.151 --> 00:03:39.622
-once, by maximum likelihood.
+00:03:26.706 --> 00:03:30.235
+One pair alone is noisy,
+so we use every comparison.
 
-00:03:39.622 --> 00:03:41.827
+00:03:30.235 --> 00:03:34.118
+For each one we record the
+winner, y-w, and the loser,
+
+00:03:34.118 --> 00:03:38.353
+y-l, and we fit all the
+rewards at once by maximum likelihood.
+
+00:03:38.353 --> 00:03:40.471
 That loss is exactly logistic regression,
 
-00:03:41.827 --> 00:03:44.768
+00:03:40.471 --> 00:03:43.294
 where the logit is
 a difference of rewards.
 
-00:03:44.768 --> 00:03:46.605
+00:03:43.294 --> 00:03:45.059
 Keep two facts in mind.
 
-00:03:46.605 --> 00:03:48.076
-Only differences are recovered:
+00:03:45.059 --> 00:03:46.471
+Only differences are identified:
 
-00:03:48.076 --> 00:03:51.751
+00:03:46.471 --> 00:03:50.000
 add the same constant to
 every reward and nothing changes.
 
-00:03:51.751 --> 00:03:55.795
+00:03:50.000 --> 00:03:53.882
 And if one response never loses,
 its best reward is infinite.
 
-00:03:55.795 --> 00:03:58.000
+00:03:53.882 --> 00:03:56.000
 We will come back to that.
 
-00:03:58.000 --> 00:04:02.153
+00:03:56.000 --> 00:03:59.868
 RLHF takes these comparisons and
 fits an explicit reward model.
 
-00:04:02.153 --> 00:04:06.721
+00:03:59.868 --> 00:04:04.123
 Then it runs reinforcement learning to
 find a policy with high
 
-00:04:06.721 --> 00:04:10.459
+00:04:04.123 --> 00:04:07.604
 reward that stays close to
 a reference model, pi-ref.
 
-00:04:10.459 --> 00:04:13.366
+00:04:07.604 --> 00:04:10.311
 Beta sets how strong that pull is.
 
-00:04:13.366 --> 00:04:17.934
+00:04:10.311 --> 00:04:14.566
 DPO skips the reward model, and
 here is why it can.
 
-00:04:17.934 --> 00:04:20.842
+00:04:14.566 --> 00:04:17.274
 That stage-two problem has
 an exact answer.
 
-00:04:20.842 --> 00:04:23.749
+00:04:17.274 --> 00:04:19.981
 The best policy is the reference model,
 
-00:04:23.749 --> 00:04:27.486
+00:04:19.981 --> 00:04:23.462
 reweighted by the exponential of
 the reward over beta.
 
-00:04:27.486 --> 00:04:30.809
+00:04:23.462 --> 00:04:26.557
 The full derivation is
 in the appendix slides.
 
-00:04:30.809 --> 00:04:32.885
+00:04:26.557 --> 00:04:28.491
 Now read that formula backwards.
 
-00:04:32.885 --> 00:04:33.301
+00:04:28.491 --> 00:04:28.877
 One:
 
-00:04:33.301 --> 00:04:35.377
+00:04:28.877 --> 00:04:30.811
 solve it for the reward.
 
-00:04:35.377 --> 00:04:39.945
+00:04:30.811 --> 00:04:35.066
 You get beta times the log-ratio
 of the policy to the
 
-00:04:39.945 --> 00:04:41.607
+00:04:35.066 --> 00:04:36.613
 reference, plus a constant.
 
-00:04:41.607 --> 00:04:44.098
+00:04:36.613 --> 00:04:38.934
 So every policy implies a reward.
 
-00:04:44.098 --> 00:04:44.514
+00:04:38.934 --> 00:04:39.321
 Two:
 
-00:04:44.514 --> 00:04:48.667
-that constant is impossible to
-compute for a language model,
+00:04:39.321 --> 00:04:43.189
+for a language model, that
+constant is impractical to compute,
 
-00:04:48.667 --> 00:04:51.574
-but it depends only on the prompt.
+00:04:43.189 --> 00:04:45.896
+because it sums over
+all possible responses.
 
-00:04:51.574 --> 00:04:51.989
+00:04:45.896 --> 00:04:48.604
+But it depends only on the prompt.
+
+00:04:48.604 --> 00:04:48.991
 Three:
 
-00:04:51.989 --> 00:04:56.557
-Bradley–Terry only needs the difference between
-two rewards for the same
+00:04:48.991 --> 00:04:52.858
+the two responses in a
+comparison answer the same prompt,
 
-00:04:56.557 --> 00:04:58.634
-prompt, so the constant cancels.
+00:04:52.858 --> 00:04:55.179
+so they share the same constant.
 
-00:04:58.634 --> 00:05:04.033
+00:04:55.179 --> 00:04:59.047
+When we subtract their implied
+rewards, that constant drops out.
+
+00:04:59.047 --> 00:05:04.075
 Plug that difference into the logistic loss,
 and this is the DPO loss.
 
-00:05:04.033 --> 00:05:08.601
+00:05:04.075 --> 00:05:08.717
+The first term belongs to the
+winner, the second to the loser.
+
+00:05:08.717 --> 00:05:12.972
 It is the Bradley–Terry loss, with
 the policy’s own implied reward
 
-00:05:08.601 --> 00:05:11.093
+00:05:12.972 --> 00:05:15.292
 in place of a reward model.
 
-00:05:11.093 --> 00:05:14.000
+00:05:15.292 --> 00:05:18.000
 No reward network, and no RL loop.
 
-00:05:14.000 --> 00:05:17.523
+00:05:18.000 --> 00:05:21.523
 Now a problem small
 enough to check exactly.
 
-00:05:17.523 --> 00:05:20.165
+00:05:21.523 --> 00:05:24.165
 Where does the data come from?
 
-00:05:20.165 --> 00:05:25.009
+00:05:24.165 --> 00:05:29.009
 There is one prompt and six
 candidate responses, A to F,
 
-00:05:25.009 --> 00:05:26.771
+00:05:29.009 --> 00:05:30.771
 which we wrote ourselves.
 
-00:05:26.771 --> 00:05:29.853
+00:05:30.771 --> 00:05:33.853
 We gave each one a hidden reward:
 
-00:05:29.853 --> 00:05:33.817
+00:05:33.853 --> 00:05:37.817
 A is the best and F is the worst.
 
-00:05:33.817 --> 00:05:38.220
+00:05:37.817 --> 00:05:42.220
 The reference model mostly gives
 the safe textbook answer, C.
 
-00:05:38.220 --> 00:05:40.422
+00:05:42.220 --> 00:05:44.422
 There are no real annotators.
 
-00:05:40.422 --> 00:05:45.266
+00:05:44.422 --> 00:05:49.266
 To make one preference pair, we
 pick two different responses at
 
-00:05:45.266 --> 00:05:50.110
+00:05:49.266 --> 00:05:54.110
 random, and the one with the
 higher hidden reward wins with
 
-00:05:50.110 --> 00:05:51.431
+00:05:54.110 --> 00:05:55.431
 the Bradley–Terry probability.
 
-00:05:51.431 --> 00:05:54.073
+00:05:55.431 --> 00:05:58.073
 That random draw is the noise.
 
-00:05:54.073 --> 00:05:56.716
+00:05:58.073 --> 00:06:00.716
 We repeat this four hundred times.
 
-00:05:56.716 --> 00:05:59.358
+00:06:00.716 --> 00:06:03.358
 The learner only sees who won.
 
-00:05:59.358 --> 00:06:02.000
+00:06:03.358 --> 00:06:06.000
 It never sees the hidden rewards.
 
-00:06:02.000 --> 00:06:04.413
+00:06:06.000 --> 00:06:08.222
 Here is the demo.
 
-00:06:04.413 --> 00:06:09.238
+00:06:08.222 --> 00:06:12.667
 This card shows how the data were made.
 
-00:06:09.238 --> 00:06:16.476
+00:06:12.667 --> 00:06:19.333
 Now watch the reward chart while
 I change the number of pairs.
 
-00:06:16.476 --> 00:06:21.905
+00:06:19.333 --> 00:06:24.333
 With only fifty pairs, the
-learned rewards are rough:
+learned rewards are rough.
 
-00:06:21.905 --> 00:06:25.524
-B is even ranked above A.
+00:06:24.333 --> 00:06:27.111
+Look at A and B:
 
-00:06:25.524 --> 00:06:32.159
-With four hundred pairs, every learned
-reward is within about zero
+00:06:27.111 --> 00:06:29.889
+B is ranked above A.
 
-00:06:32.159 --> 00:06:35.778
-point one of the hidden one.
+00:06:29.889 --> 00:06:34.333
+With four hundred pairs,
+the order flips back,
 
-00:06:35.778 --> 00:06:40.000
+00:06:34.333 --> 00:06:40.444
+and every learned reward is within
+about zero point one of
+
+00:06:40.444 --> 00:06:42.111
+the hidden one.
+
+00:06:42.111 --> 00:06:46.000
 And nobody was asked for a score.
 
-00:06:40.000 --> 00:06:42.074
+00:06:46.000 --> 00:06:47.846
 Now the two routes.
 
-00:06:42.074 --> 00:06:48.815
+00:06:47.846 --> 00:06:53.846
 Route one, in blue, fits Bradley–Terry rewards
 and then applies the closed-form policy.
 
-00:06:48.815 --> 00:06:51.926
+00:06:53.846 --> 00:06:56.615
 Route two, in orange, is DPO:
 
-00:06:51.926 --> 00:06:55.037
+00:06:56.615 --> 00:06:59.385
 gradient descent directly on the policy.
 
-00:06:55.037 --> 00:06:56.074
+00:06:59.385 --> 00:07:00.308
 Press play.
 
-00:06:56.074 --> 00:07:01.778
+00:07:00.308 --> 00:07:05.385
 They take different paths, and they
 land on the same policy.
 
-00:07:01.778 --> 00:07:07.481
-The gap between them falls from
-about five percent to below
+00:07:05.385 --> 00:07:10.462
+At step five, the total variation
+distance between them is zero
 
-00:07:07.481 --> 00:07:12.667
+00:07:10.462 --> 00:07:12.308
+point zero five five.
+
+00:07:12.308 --> 00:07:17.385
+By the end it is below
 ten to the minus fourteen,
+
+00:07:17.385 --> 00:07:19.692
 which is just floating-point error.
 
-00:07:12.667 --> 00:07:14.741
+00:07:19.692 --> 00:07:21.538
 That is not luck.
 
-00:07:14.741 --> 00:07:19.926
+00:07:21.538 --> 00:07:26.154
 In this problem the DPO
 loss is the Bradley–Terry loss,
 
-00:07:19.926 --> 00:07:22.000
+00:07:26.154 --> 00:07:28.000
 written in different coordinates.
 
-00:07:22.000 --> 00:07:25.191
+00:07:28.000 --> 00:07:30.941
 Now look at beta equals one.
 
-00:07:25.191 --> 00:07:28.915
+00:07:30.941 --> 00:07:34.373
 Response A has the highest learned reward,
 
-00:07:28.915 --> 00:07:33.170
+00:07:34.373 --> 00:07:38.294
 but the most likely answer is still C.
 
-00:07:33.170 --> 00:07:33.702
+00:07:38.294 --> 00:07:38.784
 Why?
 
-00:07:33.702 --> 00:07:38.489
+00:07:38.784 --> 00:07:43.196
 The policy is the reference
 model reweighted by reward,
 
-00:07:38.489 --> 00:07:44.340
+00:07:43.196 --> 00:07:48.588
 and the reference gave C thirty
 percent and A only five.
 
-00:07:44.340 --> 00:07:48.064
+00:07:48.588 --> 00:07:52.020
 Watch what happens when I change beta.
 
-00:07:48.064 --> 00:07:54.447
+00:07:52.020 --> 00:07:57.902
 At beta equals zero point one,
 A jumps to about ninety-eight percent.
 
-00:07:54.447 --> 00:08:00.298
+00:07:57.902 --> 00:08:03.294
 At beta equals ten, the policy
 is almost exactly the reference.
 
-00:08:00.298 --> 00:08:03.489
+00:08:03.294 --> 00:08:06.235
 And the reward bars never move.
 
-00:08:03.489 --> 00:08:07.745
-So beta does not change what is learned.
+00:08:06.235 --> 00:08:11.627
+So in this toy experiment, the
+fitted reward differences stay the
 
-00:08:07.745 --> 00:08:12.000
-It changes how strongly we act on it.
+00:08:11.627 --> 00:08:13.098
+same across beta.
 
-00:08:12.000 --> 00:08:13.943
+00:08:13.098 --> 00:08:18.000
+Beta only changes how strongly
+the policy acts on them.
+
+00:08:18.000 --> 00:08:19.709
 Now the failure case.
 
-00:08:13.943 --> 00:08:18.314
+00:08:19.709 --> 00:08:23.553
 Suppose A beats every other
 response, every single time.
 
-00:08:18.314 --> 00:08:22.200
+00:08:23.553 --> 00:08:26.971
 This is the separable
 case we flagged earlier.
 
-00:08:22.200 --> 00:08:25.600
-Raising A’s reward always lowers the loss,
+00:08:26.971 --> 00:08:29.961
+A wins every comparison it appears in,
 
-00:08:25.600 --> 00:08:29.000
-so there is no finite best answer.
+00:08:29.961 --> 00:08:33.806
+so increasing A’s reward keeps
+improving the logistic objective.
 
-00:08:29.000 --> 00:08:34.343
+00:08:33.806 --> 00:08:36.369
+There is no finite best answer.
+
+00:08:36.369 --> 00:08:41.068
 On noisy data, the reward margin
 levels off near one half.
 
-00:08:34.343 --> 00:08:39.686
+00:08:41.068 --> 00:08:45.767
 Here it keeps climbing, by about
 two point three for every
 
-00:08:39.686 --> 00:08:41.629
+00:08:45.767 --> 00:08:47.476
 tenfold increase in steps.
 
-00:08:41.629 --> 00:08:45.029
+00:08:47.476 --> 00:08:50.466
 That is the natural log of ten:
 
-00:08:45.029 --> 00:08:50.371
+00:08:50.466 --> 00:08:55.165
 the margin grows like the log
 of the number of steps,
 
-00:08:50.371 --> 00:08:52.314
+00:08:55.165 --> 00:08:56.874
 and it never stops.
 
-00:08:52.314 --> 00:08:57.657
+00:08:56.874 --> 00:09:01.573
 Both routes do this, because they
 are the same logistic regression.
 
-00:08:57.657 --> 00:09:03.000
+00:09:01.573 --> 00:09:06.272
 Azar and co-authors pointed out this
 weakness of DPO in 2024.
 
-00:09:03.000 --> 00:09:05.914
+00:09:06.272 --> 00:09:08.835
 So what does beta do now?
 
-00:09:05.914 --> 00:09:09.314
-At any fixed step, it still matters.
+00:09:08.835 --> 00:09:10.544
+Look at the table.
 
-00:09:09.314 --> 00:09:14.657
-After ten thousand steps, the margin
-is the same for every
+00:09:10.544 --> 00:09:15.243
+With the demo’s step sizes, after
+ten thousand steps the margin
 
-00:09:14.657 --> 00:09:20.000
-beta, but the probability of A
-is ninety-nine percent at beta
+00:09:15.243 --> 00:09:18.660
+is seven point five three for every beta.
 
-00:09:20.000 --> 00:09:25.829
-one, forty-six percent at beta three,
-and eleven percent at beta ten.
+00:09:18.660 --> 00:09:23.359
+But the probability of A is
+ninety-nine percent at beta one,
 
-00:09:25.829 --> 00:09:31.171
-What beta no longer gives you
+00:09:23.359 --> 00:09:28.058
+forty-six percent at beta three, and
+eleven percent at beta ten.
+
+00:09:28.058 --> 00:09:30.194
+Same margin, three different policies.
+
+00:09:30.194 --> 00:09:34.893
+So beta still decides how far
+the policy has moved at
+
+00:09:34.893 --> 00:09:36.175
+a given step.
+
+00:09:36.175 --> 00:09:40.874
+What it no longer gives you
 is a place to stop.
 
-00:09:31.171 --> 00:09:37.000
+00:09:40.874 --> 00:09:46.000
 For any fixed beta, the policy
 keeps drifting toward always answering A.
 
-00:09:37.000 --> 00:09:37.900
+00:09:46.000 --> 00:09:46.900
 Three takeaways.
 
-00:09:37.900 --> 00:09:38.350
+00:09:46.900 --> 00:09:47.350
 One:
 
-00:09:38.350 --> 00:09:39.700
+00:09:47.350 --> 00:09:48.700
 comparisons are enough.
 
-00:09:39.700 --> 00:09:44.200
-The Bradley–Terry model recovers hidden
+00:09:48.700 --> 00:09:53.200
+The Bradley–Terry model estimates relative
 scores from “A beats B”,
 
-00:09:44.200 --> 00:09:46.900
+00:09:53.200 --> 00:09:55.900
 and fitting it is logistic regression.
 
-00:09:46.900 --> 00:09:47.350
+00:09:55.900 --> 00:09:56.350
 Two:
 
-00:09:47.350 --> 00:09:50.050
+00:09:56.350 --> 00:09:59.050
 a policy already implies a reward,
 
-00:09:50.050 --> 00:09:54.100
+00:09:59.050 --> 00:10:03.100
 up to a constant that
 cancels in a comparison.
 
-00:09:54.100 --> 00:09:59.950
+00:10:03.100 --> 00:10:08.950
 That turns RLHF into one logistic loss
 on the policy, which is DPO.
 
-00:09:59.950 --> 00:10:00.400
+00:10:08.950 --> 00:10:09.400
 Three:
 
-00:10:00.400 --> 00:10:04.900
+00:10:09.400 --> 00:10:13.900
 DPO inherits the failure of
 logistic regression on separable data.
 
-00:10:04.900 --> 00:10:09.850
+00:10:13.900 --> 00:10:18.850
 Beta controls how far the policy
 moves at a given step,
 
-00:10:09.850 --> 00:10:13.000
+00:10:18.850 --> 00:10:22.000
 but it cannot supply a finite optimum.
 
-00:10:13.000 --> 00:10:17.667
+00:10:22.000 --> 00:10:26.667
 Here are two questions
 to check your understanding.
 
-00:10:17.667 --> 00:10:21.167
+00:10:26.667 --> 00:10:30.167
 Pause the video and try both.
 
-00:10:21.167 --> 00:10:25.250
+00:10:30.167 --> 00:10:34.250
 The answers are in the slide notes.
 
-00:10:25.250 --> 00:10:27.000
+00:10:34.250 --> 00:10:36.000
 Thanks for watching.
