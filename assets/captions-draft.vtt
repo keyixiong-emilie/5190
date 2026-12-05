@@ -186,7 +186,8 @@ a win rate of p implies a gap in reward of
 the log of p over one minus p.
 
 00:03:01.294 --> 00:03:03.765
-Here are real counts from our demo.
+Here are counts from
+our simulated dataset.
 
 00:03:03.765 --> 00:03:05.529
 Look at the first row.
@@ -353,54 +354,57 @@ in place of a reward model.
 00:05:15.292 --> 00:05:18.000
 No reward network, and no RL loop.
 
-00:05:18.000 --> 00:05:21.523
+00:05:18.000 --> 00:05:21.310
 Now a problem small
 enough to check exactly.
 
-00:05:21.523 --> 00:05:24.165
+00:05:21.310 --> 00:05:23.793
 Where does the data come from?
 
-00:05:24.165 --> 00:05:29.009
+00:05:23.793 --> 00:05:28.345
 There is one prompt and six
 candidate responses, A to F,
 
-00:05:29.009 --> 00:05:30.771
+00:05:28.345 --> 00:05:30.000
 which we wrote ourselves.
 
-00:05:30.771 --> 00:05:33.853
+00:05:30.000 --> 00:05:32.897
 We gave each one a hidden reward:
 
-00:05:33.853 --> 00:05:37.817
+00:05:32.897 --> 00:05:36.621
 A is the best and F is the worst.
 
-00:05:37.817 --> 00:05:42.220
-The reference model mostly gives
-the safe textbook answer, C.
+00:05:36.621 --> 00:05:41.172
+C, the safe textbook answer, is
+the most likely response under
 
-00:05:42.220 --> 00:05:44.422
+00:05:41.172 --> 00:05:43.655
+the reference policy, at thirty percent.
+
+00:05:43.655 --> 00:05:45.724
 There are no real annotators.
 
-00:05:44.422 --> 00:05:49.266
+00:05:45.724 --> 00:05:50.276
 To make one preference pair, we
 pick two different responses at
 
-00:05:49.266 --> 00:05:54.110
+00:05:50.276 --> 00:05:54.828
 random, and the one with the
 higher hidden reward wins with
 
-00:05:54.110 --> 00:05:55.431
+00:05:54.828 --> 00:05:56.069
 the Bradley–Terry probability.
 
-00:05:55.431 --> 00:05:58.073
+00:05:56.069 --> 00:05:58.552
 That random draw is the noise.
 
-00:05:58.073 --> 00:06:00.716
+00:05:58.552 --> 00:06:01.034
 We repeat this four hundred times.
 
-00:06:00.716 --> 00:06:03.358
+00:06:01.034 --> 00:06:03.517
 The learner only sees who won.
 
-00:06:03.358 --> 00:06:06.000
+00:06:03.517 --> 00:06:06.000
 It never sees the hidden rewards.
 
 00:06:06.000 --> 00:06:08.222
@@ -526,92 +530,102 @@ same across beta.
 Beta only changes how strongly
 the policy acts on them.
 
-00:08:18.000 --> 00:08:19.709
+00:08:18.000 --> 00:08:19.551
 Now the failure case.
 
-00:08:19.709 --> 00:08:23.553
+00:08:19.551 --> 00:08:23.040
 Suppose A beats every other
 response, every single time.
 
-00:08:23.553 --> 00:08:26.971
+00:08:23.040 --> 00:08:26.141
 This is the separable
 case we flagged earlier.
 
-00:08:26.971 --> 00:08:29.961
+00:08:26.141 --> 00:08:28.855
 A wins every comparison it appears in,
 
-00:08:29.961 --> 00:08:33.806
+00:08:28.855 --> 00:08:32.344
 so increasing A’s reward keeps
 improving the logistic objective.
 
-00:08:33.806 --> 00:08:36.369
+00:08:32.344 --> 00:08:34.670
 There is no finite best answer.
 
-00:08:36.369 --> 00:08:41.068
+00:08:34.670 --> 00:08:38.934
 On noisy data, the reward margin
 levels off near one half.
 
-00:08:41.068 --> 00:08:45.767
+00:08:38.934 --> 00:08:43.198
 Here it keeps climbing, by about
 two point three for every
 
-00:08:45.767 --> 00:08:47.476
+00:08:43.198 --> 00:08:44.749
 tenfold increase in steps.
 
-00:08:47.476 --> 00:08:50.466
+00:08:44.749 --> 00:08:47.463
 That is the natural log of ten:
 
-00:08:50.466 --> 00:08:55.165
+00:08:47.463 --> 00:08:51.727
 the margin grows like the log
 of the number of steps,
 
-00:08:55.165 --> 00:08:56.874
+00:08:51.727 --> 00:08:53.278
 and it never stops.
 
-00:08:56.874 --> 00:09:01.573
+00:08:53.278 --> 00:08:57.542
 Both routes do this, because they
 are the same logistic regression.
 
-00:09:01.573 --> 00:09:06.272
+00:08:57.542 --> 00:09:01.806
 Azar and co-authors pointed out this
 weakness of DPO in 2024.
 
-00:09:06.272 --> 00:09:08.835
+00:09:01.806 --> 00:09:04.132
 So what does beta do now?
 
-00:09:08.835 --> 00:09:10.544
-Look at the table.
+00:09:04.132 --> 00:09:08.009
+Look at the table, which
+uses the demo’s step sizes,
 
-00:09:10.544 --> 00:09:15.243
-With the demo’s step sizes, after
-ten thousand steps the margin
+00:09:08.009 --> 00:09:09.559
+after ten thousand steps.
 
-00:09:15.243 --> 00:09:18.660
-is seven point five three for every beta.
+00:09:09.559 --> 00:09:13.048
+The margin is A’s implied
+reward minus the runner-up’s.
 
-00:09:18.660 --> 00:09:23.359
-But the probability of A is
-ninety-nine percent at beta one,
+00:09:13.048 --> 00:09:14.987
+Look down the middle column:
 
-00:09:23.359 --> 00:09:28.058
-forty-six percent at beta three, and
-eleven percent at beta ten.
+00:09:14.987 --> 00:09:18.476
+it is seven point five three in every row.
 
-00:09:28.058 --> 00:09:30.194
+00:09:18.476 --> 00:09:20.802
+Now look at the last column.
+
+00:09:20.802 --> 00:09:25.066
+With that same reward gap, A
+gets ninety-nine point five percent
+
+00:09:25.066 --> 00:09:29.718
+probability at beta one, but only
+about eleven percent at beta ten.
+
+00:09:29.718 --> 00:09:31.656
 Same margin, three different policies.
 
-00:09:30.194 --> 00:09:34.893
+00:09:31.656 --> 00:09:35.921
 So beta still decides how far
 the policy has moved at
 
-00:09:34.893 --> 00:09:36.175
+00:09:35.921 --> 00:09:37.084
 a given step.
 
-00:09:36.175 --> 00:09:40.874
+00:09:37.084 --> 00:09:41.348
 What it no longer gives you
 is a place to stop.
 
-00:09:40.874 --> 00:09:46.000
+00:09:41.348 --> 00:09:46.000
 For any fixed beta, the policy
 keeps drifting toward always answering A.
 

@@ -4,7 +4,7 @@ CIS 4190/5190 Deep Dive, Fall 2026 · Keyi Xiong, Shengdong Yao, Yilun Lu
 
 Revised after the instructor feedback of Nov 27. Deck: `DPO-Deep-Dive-slides-revised.pptx` (17 slides: 15 narrated + 2 appendix).
 
-- Target length: about 10:41 (1472 words, roughly 135 words per minute plus demo pauses). Hard limits are 8:00–12:00, so rehearse once with a timer and stay under 11:30.
+- Target length: about 10:41 (1500 words, roughly 135 words per minute plus demo pauses). Hard limits are 8:00–12:00, so rehearse once with a timer and stay under 11:30.
 - If you run long, cut the two chess sentences on slide 5 first.
 - “On screen” in the running order says what the viewer sees: the slide, or the demo in the browser. Slides 9 and 11 are backups of what the demo shows and do not appear in the video.
 - `[CLICK]` marks an on-click animation: new content appears on the slide. Click first, then say the sentence.
@@ -51,13 +51,13 @@ Why not just ask people for a score, say from one to ten? Because people are not
 
 So how do we get numbers out of comparisons? Run the sigmoid backwards: a win rate of p implies a gap in reward of the log of p over one minus p.
 
-**[CLICK]** Here are real counts from our demo. Look at the first row. A won twenty-four times and lost twice. That is twelve-to-one odds. Under Bradley–Terry, the gap in reward is the log of those odds, about two point five. We got that number from choices alone. The gap we used to generate the data was two point two, so the estimate is close, but not exact. The second row is further off.
+**[CLICK]** Here are counts from our simulated dataset. Look at the first row. A won twenty-four times and lost twice. That is twelve-to-one odds. Under Bradley–Terry, the gap in reward is the log of those odds, about two point five. We got that number from choices alone. The gap we used to generate the data was two point two, so the estimate is close, but not exact. The second row is further off.
 
 **[CLICK]** One pair alone is noisy, so we use every comparison. For each one we record the winner, y-w, and the loser, y-l, and we fit all the rewards at once by maximum likelihood. That loss is exactly logistic regression, where the logit is a difference of rewards.
 
 **[CLICK]** Keep two facts in mind. Only differences are identified: add the same constant to every reward and nothing changes. And if one response never loses, its best reward is infinite. We will come back to that.
 
-## Shengdong Yao — 484 words, about 3:32
+## Shengdong Yao — 491 words, about 3:32
 
 ### Slide 7 · DPO: Train the Policy on the Comparisons Directly · 3:56–5:18
 
@@ -75,7 +75,7 @@ RLHF takes these comparisons and fits an explicit reward model. Then it runs rei
 
 *Screen: slide; two clicks. Do not read the six responses aloud.*
 
-Now a problem small enough to check exactly. Where does the data come from? There is one prompt and six candidate responses, A to F, which we wrote ourselves. We gave each one a hidden reward: A is the best and F is the worst. The reference model mostly gives the safe textbook answer, C.
+Now a problem small enough to check exactly. Where does the data come from? There is one prompt and six candidate responses, A to F, which we wrote ourselves. We gave each one a hidden reward: A is the best and F is the worst. C, the safe textbook answer, is the most likely response under the reference policy, at thirty percent.
 
 **[CLICK]** There are no real annotators. To make one preference pair, we pick two different responses at random, and the one with the higher hidden reward wins with the Bradley–Terry probability. That random draw is the noise. We repeat this four hundred times.
 
@@ -89,11 +89,11 @@ Here is the demo. This card shows how the data were made. Now watch the reward c
 
 ### Slide 10 · Demo: Both Routes Reach the Same Policy · 6:46–7:28
 
-*Screen: DEMO, 400 pairs, β = 1. Press Play training after “directly on the policy” and point at “Gap between the two policies”. Then switch to this SLIDE (it shows everything at once) for the last two sentences.*
+*Screen: DEMO, 400 pairs, β = 1. Press Play training after “directly on the policy” and let it run to the end. BEFORE “At step five” switch to this SLIDE (it shows everything at once): point at the first table row (0.055), move to the second row at “By the end”, then to the last bullet for “That is not luck”.*
 
 Now the two routes. Route one, in blue, fits Bradley–Terry rewards and then applies the closed-form policy. Route two, in orange, is DPO: gradient descent directly on the policy. Press play. They take different paths, and they land on the same policy. At step five, the total variation distance between them is zero point zero five five. By the end it is below ten to the minus fourteen, which is just floating-point error. That is not luck. In this problem the DPO loss is the Bradley–Terry loss, written in different coordinates.
 
-## Yilun Lu — 412 words, about 3:08
+## Yilun Lu — 433 words, about 3:08
 
 ### Slide 11 · What β Controls · 7:28–8:18
 
@@ -103,9 +103,9 @@ Now look at beta equals one. Response A has the highest learned reward, but the 
 
 ### Slide 12 · Failure Case: Response A Always Wins · 8:18–9:46
 
-*Screen: DEMO first: set β back to 1.0, click “Response A always wins”, point at the Reward margin chart. At “So what does beta do now?” switch to this SLIDE (it shows everything at once) and point at the table.*
+*Screen: DEMO first: set β back to 1.0, click “Response A always wins”, point at the Reward margin chart. At “So what does beta do now?” switch to this SLIDE (it shows everything at once): point at the middle column of the table, then the last column.*
 
-Now the failure case. Suppose A beats every other response, every single time. This is the separable case we flagged earlier. A wins every comparison it appears in, so increasing A’s reward keeps improving the logistic objective. There is no finite best answer. On noisy data, the reward margin levels off near one half. Here it keeps climbing, by about two point three for every tenfold increase in steps. That is the natural log of ten: the margin grows like the log of the number of steps, and it never stops. Both routes do this, because they are the same logistic regression. Azar and co-authors pointed out this weakness of DPO in 2024. So what does beta do now? Look at the table. With the demo’s step sizes, after ten thousand steps the margin is seven point five three for every beta. But the probability of A is ninety-nine percent at beta one, forty-six percent at beta three, and eleven percent at beta ten. Same margin, three different policies. So beta still decides how far the policy has moved at a given step. What it no longer gives you is a place to stop. For any fixed beta, the policy keeps drifting toward always answering A.
+Now the failure case. Suppose A beats every other response, every single time. This is the separable case we flagged earlier. A wins every comparison it appears in, so increasing A’s reward keeps improving the logistic objective. There is no finite best answer. On noisy data, the reward margin levels off near one half. Here it keeps climbing, by about two point three for every tenfold increase in steps. That is the natural log of ten: the margin grows like the log of the number of steps, and it never stops. Both routes do this, because they are the same logistic regression. Azar and co-authors pointed out this weakness of DPO in 2024. So what does beta do now? Look at the table, which uses the demo’s step sizes, after ten thousand steps. The margin is A’s implied reward minus the runner-up’s. Look down the middle column: it is seven point five three in every row. Now look at the last column. With that same reward gap, A gets ninety-nine point five percent probability at beta one, but only about eleven percent at beta ten. Same margin, three different policies. So beta still decides how far the policy has moved at a given step. What it no longer gives you is a place to stop. For any fixed beta, the policy keeps drifting toward always answering A.
 
 ### Slide 13 · Takeaways · 9:46–10:22
 
